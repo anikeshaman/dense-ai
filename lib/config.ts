@@ -86,9 +86,9 @@ export const whyPillars = [
 ];
 
 export const founders = [
-  { name: "Anikesh Aman", role: "Co-Founder & CTO", focus: "Technology, data & product", image: "/founders/anikesh.jpg" },
+  { name: "Anikesh Aman", role: "Co-Founder & CEO", focus: "Technology, data & product", image: "/founders/anikesh.jpg" },
   { name: "Arpita", role: "Co-Founder & COO", focus: "Operations & workforce", image: "/founders/arpita.jpg" },
-  { name: "Disha", role: "Co-Founder & CEO", focus: "Business, sales & strategy", image: "/founders/disha.jpg" },
+  
 ];
 
 export const faqs = [
