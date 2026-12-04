@@ -1,9 +1,11 @@
 import { ImageResponse } from "next/og";
+import { getBrandMarkDataUri } from "@/lib/brand-icon";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
 export default function AppleIcon() {
+  const logoSrc = getBrandMarkDataUri();
   return new ImageResponse(
     (
       <div
@@ -11,17 +13,20 @@ export default function AppleIcon() {
           width: "180px",
           height: "180px",
           borderRadius: "40px",
-          background: "linear-gradient(135deg, #081126 0%, #1264FF 45%, #713CFF 75%, #12D7E8 100%)",
+          background: "#081126",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#ffffff",
-          fontSize: "102px",
-          fontWeight: 700,
-          fontFamily: "system-ui, sans-serif",
         }}
       >
-        D
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={logoSrc}
+          alt="Dense AI"
+          width={128}
+          height={113}
+          style={{ objectFit: "contain" }}
+        />
       </div>
     ),
     { ...size }

@@ -1,27 +1,31 @@
 import { ImageResponse } from "next/og";
+import { getBrandMarkDataUri } from "@/lib/brand-icon";
 
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
 export default function Icon() {
+  const logoSrc = getBrandMarkDataUri();
   return new ImageResponse(
     (
       <div
         style={{
           width: "32px",
           height: "32px",
-          borderRadius: "8px",
-          background: "linear-gradient(135deg, #1264FF 0%, #713CFF 55%, #12D7E8 100%)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#ffffff",
-          fontSize: "19px",
-          fontWeight: 700,
-          fontFamily: "system-ui, sans-serif",
+          background: "transparent",
         }}
       >
-        D
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={logoSrc}
+          alt="Dense AI"
+          width={30}
+          height={27}
+          style={{ objectFit: "contain" }}
+        />
       </div>
     ),
     { ...size }
