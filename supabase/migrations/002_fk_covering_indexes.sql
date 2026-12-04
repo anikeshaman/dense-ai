@@ -1,0 +1,9 @@
+create index if not exists idx_app_settings_updated_by on public.app_settings (updated_by);
+create index if not exists idx_job_roles_created_by on public.job_roles (created_by);
+create index if not exists idx_payments_paid_by on public.payments (paid_by);
+create index if not exists idx_payments_project_id on public.payments (project_id);
+create index if not exists idx_project_apps_reviewed_by on public.project_applications (reviewed_by);
+create index if not exists idx_project_assignments_assigned_by on public.project_assignments (assigned_by);
+create index if not exists idx_projects_created_by on public.projects (created_by);
+create index if not exists idx_rater_profiles_verified_by on public.rater_profiles (verified_by);
+create index if not exists idx_tasks_reviewed_by on public.tasks (reviewed_by);

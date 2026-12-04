@@ -14,24 +14,34 @@ export function Faq() {
         return (
           <div key={item.question}>
             <button
+              type="button"
               onClick={() => setOpenIndex(isOpen ? null : index)}
               aria-expanded={isOpen}
               aria-controls={`faq-panel-${index}`}
               className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left focus-ring"
             >
-              <span className="text-base font-medium text-ink dark:text-white">{item.question}</span>
+              <span className="text-base font-medium text-ink dark:text-white">
+                {item.question}
+              </span>
               <ChevronDown
                 size={20}
-                className={`shrink-0 text-muted dark:text-white/50 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                aria-hidden="true"
+                className={`shrink-0 text-muted transition-transform duration-300 dark:text-white/50 ${
+                  isOpen ? "rotate-180" : ""
+                }`}
               />
             </button>
             <div
               id={`faq-panel-${index}`}
-              className={`overflow-hidden px-6 transition-[max-height] duration-300 ease-out ${
-                isOpen ? "max-h-40 pb-5" : "max-h-0"
+              className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
               }`}
             >
-              <p className="text-sm leading-relaxed text-muted dark:text-white/60">{item.answer}</p>
+              <div className="overflow-hidden">
+                <p className="px-6 pb-5 text-sm leading-relaxed text-muted dark:text-white/60">
+                  {item.answer}
+                </p>
+              </div>
             </div>
           </div>
         );

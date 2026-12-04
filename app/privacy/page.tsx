@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import { LegalPage, LegalSection } from "@/components/legal-page";
 import { site } from "@/lib/config";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy — Dense AI",
-  description: "How Dense AI collects, uses and protects information submitted through this website.",
-};
+import { buildPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Privacy Policy — Dense AI Technology Pvt Ltd | Dense AI",
+  description:
+    "Read how Dense AI Technology Private Limited collects, uses, and protects inquiry and freelancer onboarding data submitted on our platform.",
+  path: "/privacy",
+  eyebrow: "Legal",
+});
 
 export default function PrivacyPage() {
   return (
@@ -27,7 +32,7 @@ export default function PrivacyPage() {
           <li>Project details you choose to describe, such as project type, data type, estimated volume, languages and timeline</li>
         </ul>
         <p>
-          When the project intake form is configured for production, the submitted fields are sent to Dense AI's website endpoint and forwarded to the company email address for responding to the inquiry. The site does not intentionally store submitted form data in a database. If the email service is unavailable or not configured, the form does not claim success and provides a direct email option instead.
+          When the project intake form is configured for production, the submitted fields are sent to Dense AI&apos;s website endpoint and forwarded to the company email address for responding to the inquiry. The site does not intentionally store submitted form data in a database. If the email service is unavailable or not configured, the form does not claim success and provides a direct email option instead.
         </p>
       </LegalSection>
 

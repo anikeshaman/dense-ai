@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import { LegalPage, LegalSection } from "@/components/legal-page";
 import { site } from "@/lib/config";
 
-export const metadata: Metadata = {
-  title: "Terms of Service — Dense AI",
-  description: "Terms governing the use of the Dense AI website.",
-};
+import { buildPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Terms of Service — Dense AI Technology Pvt Ltd | Dense AI",
+  description:
+    "Review the Terms of Service governing website usage, client/vendor inquiries, and freelancer onboarding on Dense AI Technology Private Limited.",
+  path: "/terms",
+  eyebrow: "Legal",
+});
 
 export default function TermsPage() {
   return (

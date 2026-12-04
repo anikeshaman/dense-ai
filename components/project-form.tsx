@@ -1,8 +1,15 @@
 "use client";
 
 import { FormEvent, ReactNode, useState } from "react";
+import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2, Mail } from "lucide-react";
-import { dataTypeOptions, projectTypeOptions, site } from "@/lib/config";
+import {
+  dataTypeOptions,
+  projectTypeOptions,
+  roleOptions,
+  site,
+} from "@/lib/config";
+import { trackEvent } from "@/lib/analytics";
 
 type FormState = {
   name: string;
@@ -152,6 +159,11 @@ ${form.description}`
       }
 
       setStatus("sent");
+      trackEvent("client_vendor_inquiry_submitted", {
+        role: form.role || "unknown",
+        project_type: form.projectType || "unknown",
+        data_type: form.dataType || "unknown",
+      });
     } catch (error) {
       setStatus("error");
       setErrorMessage(
@@ -172,12 +184,12 @@ ${form.description}`
         <CheckCircle2 className="mx-auto text-blue" size={36} />
 
         <h3 className="mt-4 text-lg font-semibold text-ink dark:text-white">
-          Project inquiry submitted
+          Collaboration inquiry submitted
         </h3>
 
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted dark:text-white/60">
-          Thanks. Your details were submitted successfully. We&apos;ll follow
-          up using the contact information you provided.
+          Thanks. Your client/vendor inquiry was submitted successfully.
+          We&apos;ll follow up using the contact information you provided.
         </p>
 
         <button
@@ -188,7 +200,7 @@ ${form.description}`
           }}
           className="mt-5 text-sm font-medium text-blue focus-ring"
         >
-          Submit another project
+          Submit another inquiry
         </button>
       </div>
     );
@@ -263,7 +275,7 @@ ${form.description}`
         </Field>
 
         <Field
-          label="I am a"
+          label="Collaborating as"
           htmlFor="role"
           error={errors.role}
           full
@@ -279,10 +291,14 @@ ${form.description}`
             aria-invalid={!!errors.role}
             aria-describedby={errors.role ? "role-error" : undefined}
           >
-            <option value="">Select an option</option>
-            <option value="Client">Client</option>
-            <option value="Vendor">Vendor</option>
-            <option value="Rater">Rater</option>
+            <option value="">Select Client or Vendor</option>
+            {roleOptions.map((option) => (
+              <option key={option} value={option}>
+                {option === "Client"
+                  ? "Client (AI / Data Team)"
+                  : "Vendor (Delivery / Workforce Partner)"}
+              </option>
+            ))}
           </select>
         </Field>
 
@@ -460,12 +476,15 @@ ${form.description}`
 
         {status === "sending"
           ? "Submitting…"
-          : "Send project details"}
+          : "Submit collaboration inquiry"}
       </button>
 
       <p className="mt-3 text-xs leading-relaxed text-muted dark:text-white/50">
-        Please do not include passwords, secrets or highly sensitive personal
-        information in this form.
+        Looking for individual freelance / rater work?{" "}
+        <Link href="/join-as-freelancer" className="font-medium text-blue underline">
+          Apply on our Freelancer Onboarding page
+        </Link>
+        . Do not include passwords, secrets or sensitive personal information.
       </p>
     </form>
   );

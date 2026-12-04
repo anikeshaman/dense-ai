@@ -9,11 +9,13 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
+  overflow-x: clip;
 }
 
 body {
   color: #10182D;
   background-color: #F7F9FC;
+  overflow-x: clip;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,15 +37,15 @@ body {
 }
 
 .glow-blue {
-  background: radial-gradient(circle, rgba(18,100,255,0.35) 0%, rgba(18,100,255,0) 70%);
+  background: radial-gradient(circle, rgba(18, 100, 255, 0.35) 0%, rgba(18, 100, 255, 0) 70%);
 }
 
 .glow-violet {
-  background: radial-gradient(circle, rgba(113,60,255,0.35) 0%, rgba(113,60,255,0) 70%);
+  background: radial-gradient(circle, rgba(113, 60, 255, 0.35) 0%, rgba(113, 60, 255, 0) 70%);
 }
 
 .glow-cyan {
-  background: radial-gradient(circle, rgba(18,215,232,0.30) 0%, rgba(18,215,232,0) 70%);
+  background: radial-gradient(circle, rgba(18, 215, 232, 0.30) 0%, rgba(18, 215, 232, 0) 70%);
 }
 
 .text-gradient {
@@ -53,11 +55,6 @@ body {
   color: transparent;
 }
 
-.reveal {
-  opacity: 0;
-  animation: fade-up 0.7s ease-out forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -65,14 +62,17 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal {
-    opacity: 1;
-  }
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .focus-ring:focus-visible {
@@ -80,7 +80,6 @@ body {
   outline-offset: 2px;
   border-radius: 6px;
 }
-
 
 .skip-link {
   position: fixed;

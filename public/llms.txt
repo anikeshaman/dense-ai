@@ -1,0 +1,33 @@
+# Dense AI
+
+> Human Data Infrastructure for AI — operated by Dense AI Technology Private Limited (Shankargarh, Bara, Prayagraj - 212108, Uttar Pradesh, India).
+
+Dense AI provides managed AI data annotation, Reinforcement Learning from Human Feedback (RLHF), human LLM evaluation, multimodal labeling, translation/localization, and content moderation workflows for AI teams—and connects vetted remote AI raters and domain freelancers with paid AI training projects.
+
+## Core Pages
+- Homepage: https://dense-ai.vercel.app/
+- Services Overview: https://dense-ai.vercel.app/services
+- AI Data Annotation: https://dense-ai.vercel.app/services/data-annotation
+- RLHF & Human Feedback: https://dense-ai.vercel.app/services/rlhf
+- LLM Evaluation: https://dense-ai.vercel.app/services/llm-evaluation
+- Translation & Localization: https://dense-ai.vercel.app/services/translation-localization
+- Content Moderation: https://dense-ai.vercel.app/services/content-moderation
+- Image & Video Annotation: https://dense-ai.vercel.app/services/image-video
+- Audio & Speech Data: https://dense-ai.vercel.app/services/audio-speech
+- Quality & Validation: https://dense-ai.vercel.app/services/quality-validation
+- Industries Overview: https://dense-ai.vercel.app/industries
+- Coding AI Evaluation: https://dense-ai.vercel.app/industries/software-engineering-coding-ai
+- Multilingual & Voice AI: https://dense-ai.vercel.app/industries/voice-speech-multilingual-ai
+- How It Works: https://dense-ai.vercel.app/how-it-works
+- Pricing & Engagement Models: https://dense-ai.vercel.app/pricing
+- About & Founders: https://dense-ai.vercel.app/about
+
+## Freelancer & Career Pathways
+- Join as a Freelancer (Onboarding): https://dense-ai.vercel.app/join-as-freelancer
+- Open Remote AI Rater Roles: https://dense-ai.vercel.app/careers
+- Blog & Guides: https://dense-ai.vercel.app/blog
+
+## Client & Vendor Collaboration
+- Collaboration Inquiry Form: https://dense-ai.vercel.app/contact
+- Email: densee.ai@gmail.com
+- LinkedIn: https://www.linkedin.com/company/densee-ai/
