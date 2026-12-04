@@ -1,13 +1,93 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { nav } from "@/lib/config";
 
+type AuthSummary = {
+  email: string;
+  role: "ADMIN" | "RATER";
+  status: string | null;
+};
+
+function hasSessionHintCookie(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.cookie
+    .split(";")
+    .some((part) => part.trim().startsWith("dense_ui_auth=1"));
+}
+
+function getDashboardMeta(authUser: AuthSummary) {
+  if (authUser.role === "ADMIN") {
+    return { href: "/admin", label: "Admin Panel" };
+  }
+  if (authUser.status === "APPROVED") {
+    return { href: "/rater/dashboard", label: "Dashboard" };
+  }
+  return { href: "/verification-status", label: "Status" };
+}
+
 export default function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthSummary | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function syncAuth() {
+      if (!hasSessionHintCookie()) {
+        if (active) setAuthUser(null);
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!res.ok) {
+          if (active) setAuthUser(null);
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (!active) return;
+        if (data?.user) {
+          setAuthUser({
+            email: data.user.email,
+            role: data.user.role,
+            status: data.user.raterProfile?.status ?? null,
+          });
+        } else {
+          setAuthUser(null);
+        }
+      } catch {
+        if (active) setAuthUser(null);
+      }
+    }
+
+    syncAuth();
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setAuthUser(null);
+      setOpen(false);
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  const dashboard = authUser ? getDashboardMeta(authUser) : null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-navy/80">
@@ -38,18 +118,41 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
-          <Link
-            href="/login"
-            className="whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:text-ink focus-ring dark:text-white/70 dark:hover:text-white"
-          >
-            Login
-          </Link>
-          <Link
-            href="/join-as-freelancer"
-            className="whitespace-nowrap rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-5 py-2.5 text-sm font-medium text-white transition-transform hover:scale-[1.03] focus-ring"
-          >
-            Join as a Freelancer
-          </Link>
+          {dashboard ? (
+            <>
+              <Link
+                href={dashboard.href}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-4 py-2.5 text-sm font-medium text-white transition-transform hover:scale-[1.02] focus-ring"
+              >
+                <LayoutDashboard size={15} aria-hidden="true" />
+                {dashboard.label}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:text-ink focus-ring disabled:opacity-60 dark:border-white/10 dark:text-white/70 dark:hover:text-white"
+              >
+                <LogOut size={14} aria-hidden="true" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:text-ink focus-ring dark:text-white/70 dark:hover:text-white"
+              >
+                Login
+              </Link>
+              <Link
+                href="/join-as-freelancer"
+                className="whitespace-nowrap rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-5 py-2.5 text-sm font-medium text-white transition-transform hover:scale-[1.03] focus-ring"
+              >
+                Join as a Freelancer
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -79,20 +182,44 @@ export default function Navbar() {
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/login"
-            onClick={() => setOpen(false)}
-            className="rounded-md px-2 py-2.5 text-base font-medium text-muted focus-ring dark:text-white/70"
-          >
-            Login
-          </Link>
-          <Link
-            href="/join-as-freelancer"
-            onClick={() => setOpen(false)}
-            className="mt-2 rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-5 py-3 text-center text-sm font-medium text-white focus-ring"
-          >
-            Join as a Freelancer
-          </Link>
+          {dashboard ? (
+            <>
+              <Link
+                href={dashboard.href}
+                onClick={() => setOpen(false)}
+                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-5 py-3 text-center text-sm font-medium text-white focus-ring"
+              >
+                <LayoutDashboard size={15} aria-hidden="true" />
+                {dashboard.label}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium text-muted focus-ring disabled:opacity-60 dark:border-white/10 dark:text-white/75"
+              >
+                <LogOut size={15} aria-hidden="true" />
+                Logout ({authUser?.email})
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="rounded-md px-2 py-2.5 text-base font-medium text-muted focus-ring dark:text-white/70"
+              >
+                Login
+              </Link>
+              <Link
+                href="/join-as-freelancer"
+                onClick={() => setOpen(false)}
+                className="mt-2 rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-5 py-3 text-center text-sm font-medium text-white focus-ring"
+              >
+                Join as a Freelancer
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>

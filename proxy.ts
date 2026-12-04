@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { SESSION_COOKIE, SESSION_HINT_COOKIE, verifySessionToken } from "@/lib/auth";
 
 const NOINDEX_PREFIXES = [
   "/admin",
@@ -19,6 +19,18 @@ function applyNoIndexIfPrivate(pathname: string, response: NextResponse) {
   return response;
 }
 
+function ensureSessionHintCookie(request: NextRequest, response: NextResponse) {
+  if (request.cookies.get(SESSION_HINT_COOKIE)?.value !== "1") {
+    response.cookies.set(SESSION_HINT_COOKIE, "1", {
+      httpOnly: false,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const host = request.headers.get("host") || "";
@@ -35,11 +47,19 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/admin") ||
     pathname === "/verification-status";
 
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+
   if (!isProtected) {
-    return applyNoIndexIfPrivate(pathname, NextResponse.next());
+    const response = NextResponse.next();
+    if (token && request.cookies.get(SESSION_HINT_COOKIE)?.value !== "1") {
+      const session = await verifySessionToken(token);
+      if (session) {
+        ensureSessionHintCookie(request, response);
+      }
+    }
+    return applyNoIndexIfPrivate(pathname, response);
   }
 
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = token ? await verifySessionToken(token) : null;
 
   if (!session) {
@@ -62,7 +82,9 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  return applyNoIndexIfPrivate(pathname, NextResponse.next());
+  const response = NextResponse.next();
+  ensureSessionHintCookie(request, response);
+  return applyNoIndexIfPrivate(pathname, response);
 }
 
 export const config = {

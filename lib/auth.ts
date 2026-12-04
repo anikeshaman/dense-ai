@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const SESSION_COOKIE = "dense_session";
+export const SESSION_HINT_COOKIE = "dense_ui_auth";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 export type UserRole = "RATER" | "ADMIN";
@@ -137,11 +138,25 @@ export function attachSessionCookie(response: NextResponse, token: string) {
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });
+  response.cookies.set(SESSION_HINT_COOKIE, "1", {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_TTL_SECONDS,
+  });
 }
 
 export function clearSessionCookie(response: NextResponse) {
   response.cookies.set(SESSION_COOKIE, "", {
     httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+  response.cookies.set(SESSION_HINT_COOKIE, "", {
+    httpOnly: false,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",

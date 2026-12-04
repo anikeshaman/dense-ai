@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Section } from "@/components/section";
-import { LoginForm } from "@/components/auth/login-form";
+import { LoginForm, type SignedInUserSummary } from "@/components/auth/login-form";
 import { getCurrentUser } from "@/lib/auth";
-
 import { buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Login — Dense AI",
@@ -13,6 +13,37 @@ export const metadata: Metadata = buildPageMetadata({
   noIndex: true,
 });
 
+function resolveSignedInSummary(
+  user: Awaited<ReturnType<typeof getCurrentUser>>
+): SignedInUserSummary | null {
+  if (!user) return null;
+  if (user.role === "ADMIN") {
+    return {
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      dashboardHref: "/admin",
+      dashboardLabel: "Admin Panel",
+    };
+  }
+  if (user.raterProfile?.status === "APPROVED") {
+    return {
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      dashboardHref: "/rater/dashboard",
+      dashboardLabel: "Rater Dashboard",
+    };
+  }
+  return {
+    email: user.email,
+    fullName: user.fullName,
+    role: user.role,
+    dashboardHref: "/verification-status",
+    dashboardLabel: "Verification Status",
+  };
+}
+
 export default async function LoginPage({
   searchParams,
 }: {
@@ -20,16 +51,11 @@ export default async function LoginPage({
 }) {
   const user = await getCurrentUser();
   const params = await searchParams;
-
-  if (user) {
-    if (user.role === "ADMIN") redirect("/admin");
-    if (user.raterProfile?.status === "APPROVED") redirect("/rater/dashboard");
-    redirect("/verification-status");
-  }
+  const signedInUser = resolveSignedInSummary(user);
 
   return (
     <Section>
-      <LoginForm nextPath={params.next} />
+      <LoginForm nextPath={params.next} signedInUser={signedInUser} />
     </Section>
   );
 }
