@@ -5,6 +5,7 @@ import {
   roleOptions,
   site,
 } from "@/lib/config";
+import { isEmailConfigured, sendTransactionalEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -142,11 +143,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const resendKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
   const to = process.env.CONTACT_TO_EMAIL || site.email;
 
-  if (!resendKey || !from) {
+  if (!isEmailConfigured()) {
     return NextResponse.json(
       {
         message:
@@ -158,47 +157,28 @@ export async function POST(request: Request) {
 
   const safeCompany = company.replace(/[\r\n]+/g, " ").slice(0, 150);
 
-  let emailResponse: Response;
-  try {
-    emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        "Content-Type": "application/json",
-      },
-      signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: email,
-        subject: `New Dense AI collaboration inquiry — ${safeCompany}`,
-        text: [
-          `Name: ${name}`,
-          `Company: ${company}`,
-          `Work email: ${email}`,
-          `I am a: ${role}`,
-          `Project type: ${projectType}`,
-          `Data type: ${dataType}`,
-          `Estimated volume: ${volume || "Not provided"}`,
-          `Languages: ${languages || "Not provided"}`,
-          `Timeline: ${timeline || "Not provided"}`,
-          "",
-          "Description:",
-          description,
-        ].join("\n"),
-      }),
-    });
-  } catch {
-    return NextResponse.json(
-      {
-        message:
-          "The email service could not be reached right now. Please use the direct email option below.",
-      },
-      { status: 502 }
-    );
-  }
+  const emailResult = await sendTransactionalEmail({
+    to,
+    replyTo: email,
+    template: "contact_collaboration",
+    subject: `New Dense AI collaboration inquiry — ${safeCompany}`,
+    text: [
+      `Name: ${name}`,
+      `Company: ${company}`,
+      `Work email: ${email}`,
+      `I am a: ${role}`,
+      `Project type: ${projectType}`,
+      `Data type: ${dataType}`,
+      `Estimated volume: ${volume || "Not provided"}`,
+      `Languages: ${languages || "Not provided"}`,
+      `Timeline: ${timeline || "Not provided"}`,
+      "",
+      "Description:",
+      description,
+    ].join("\n"),
+  });
 
-  if (!emailResponse.ok) {
+  if (!emailResult.ok) {
     return NextResponse.json(
       {
         message:

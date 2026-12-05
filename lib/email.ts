@@ -1,5 +1,54 @@
+import nodemailer, { type Transporter } from "nodemailer";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { site } from "@/lib/config";
+
+let cachedSmtpTransporter: Transporter | null = null;
+let cachedSmtpKey = "";
+
+function getSmtpConfig() {
+  const user = process.env.SMTP_USER?.trim() || "";
+  const rawPass = process.env.SMTP_PASS?.trim() || "";
+  if (!user || !rawPass) return null;
+
+  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+  const pass = host.toLowerCase().includes("gmail")
+    ? rawPass.replace(/\s+/g, "")
+    : rawPass;
+  const port = Number(process.env.SMTP_PORT || 465);
+  const secure = Number.isFinite(port) ? port === 465 : true;
+  const from = process.env.SMTP_FROM_EMAIL?.trim() || `Dense AI <${user}>`;
+  return { host, port: Number.isFinite(port) ? port : 465, secure, user, pass, from };
+}
+
+function getSmtpTransporter() {
+  const cfg = getSmtpConfig();
+  if (!cfg) return null;
+
+  const cacheKey = `${cfg.host}:${cfg.port}:${cfg.user}:${cfg.pass.length}`;
+  if (cachedSmtpTransporter && cachedSmtpKey === cacheKey) {
+    return { transporter: cachedSmtpTransporter, from: cfg.from };
+  }
+
+  cachedSmtpTransporter = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    auth: { user: cfg.user, pass: cfg.pass },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 10_000,
+  });
+  cachedSmtpKey = cacheKey;
+  return { transporter: cachedSmtpTransporter, from: cfg.from };
+}
+
+export function isEmailConfigured(): boolean {
+  const hasSmtp = Boolean(getSmtpConfig());
+  const hasResend = Boolean(
+    process.env.RESEND_API_KEY?.trim() && process.env.CONTACT_FROM_EMAIL?.trim()
+  );
+  return hasSmtp || hasResend;
+}
 
 function getAppBaseUrl(): string {
   return (
@@ -55,31 +104,58 @@ async function logEmail({
   }
 }
 
-export async function sendTransactionalEmail({
+async function sendViaSmtp({
   to,
+  replyTo,
   subject,
   text,
   html,
-  template,
 }: {
   to: string;
+  replyTo?: string;
   subject: string;
   text: string;
   html?: string;
-  template: string;
-}): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
-
-  if (!apiKey || !from) {
-    await logEmail({
-      toEmail: to,
+}): Promise<{ ok: boolean; error?: string }> {
+  const smtp = getSmtpTransporter();
+  if (!smtp) {
+    return { ok: false, error: "SMTP not configured." };
+  }
+  try {
+    await smtp.transporter.sendMail({
+      from: smtp.from,
+      to,
+      ...(replyTo ? { replyTo } : {}),
       subject,
-      template,
-      status: "SKIPPED",
-      errorMessage: "RESEND_API_KEY or CONTACT_FROM_EMAIL not configured.",
+      text,
+      ...(html ? { html } : {}),
     });
-    return { ok: false, skipped: true, error: "Email service not configured." };
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "SMTP delivery error",
+    };
+  }
+}
+
+async function sendViaResend({
+  to,
+  replyTo,
+  subject,
+  text,
+  html,
+}: {
+  to: string;
+  replyTo?: string;
+  subject: string;
+  text: string;
+  html?: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.CONTACT_FROM_EMAIL?.trim();
+  if (!apiKey || !from) {
+    return { ok: false, error: "RESEND_API_KEY or CONTACT_FROM_EMAIL not configured." };
   }
 
   try {
@@ -93,6 +169,7 @@ export async function sendTransactionalEmail({
       body: JSON.stringify({
         from,
         to: [to],
+        ...(replyTo ? { reply_to: replyTo } : {}),
         subject,
         text,
         ...(html ? { html } : {}),
@@ -101,29 +178,75 @@ export async function sendTransactionalEmail({
 
     if (!res.ok) {
       const errText = await res.text().catch(() => `HTTP ${res.status}`);
-      await logEmail({
-        toEmail: to,
-        subject,
-        template,
-        status: "FAILED",
-        errorMessage: errText.slice(0, 500),
-      });
       return { ok: false, error: errText };
     }
-
-    await logEmail({ toEmail: to, subject, template, status: "SENT" });
     return { ok: true };
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Network error";
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
+}
+
+export async function sendTransactionalEmail({
+  to,
+  replyTo,
+  subject,
+  text,
+  html,
+  template,
+}: {
+  to: string;
+  replyTo?: string;
+  subject: string;
+  text: string;
+  html?: string;
+  template: string;
+}): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
+  const hasSmtp = Boolean(getSmtpConfig());
+  const hasResend = Boolean(
+    process.env.RESEND_API_KEY?.trim() && process.env.CONTACT_FROM_EMAIL?.trim()
+  );
+
+  if (!hasSmtp && !hasResend) {
+    await logEmail({
+      toEmail: to,
+      subject,
+      template,
+      status: "SKIPPED",
+      errorMessage: "No SMTP or Resend email credentials configured.",
+    });
+    return { ok: false, skipped: true, error: "Email service not configured." };
+  }
+
+  const preferResend = process.env.EMAIL_PROVIDER === "resend";
+  const primary = preferResend && hasResend ? sendViaResend : hasSmtp ? sendViaSmtp : sendViaResend;
+  const fallback =
+    preferResend && hasResend && hasSmtp
+      ? sendViaSmtp
+      : !preferResend && hasSmtp && hasResend
+        ? sendViaResend
+        : null;
+
+  let result = await primary({ to, replyTo, subject, text, html });
+  if (!result.ok && fallback) {
+    result = await fallback({ to, replyTo, subject, text, html });
+  }
+
+  if (!result.ok) {
     await logEmail({
       toEmail: to,
       subject,
       template,
       status: "FAILED",
-      errorMessage: message.slice(0, 500),
+      errorMessage: (result.error || "Email failed").slice(0, 500),
     });
-    return { ok: false, error: message };
+    return { ok: false, error: result.error };
   }
+
+  await logEmail({ toEmail: to, subject, template, status: "SENT" });
+  return { ok: true };
 }
 
 export async function sendOtpEmail(to: string, fullName: string, otp: string) {
