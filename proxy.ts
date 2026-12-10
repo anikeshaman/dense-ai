@@ -34,11 +34,18 @@ function ensureSessionHintCookie(request: NextRequest, response: NextResponse) {
 export async function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const host = request.headers.get("host") || "";
+  const normalizedHost = host.split(":")[0].toLowerCase();
 
-  // Enforce single non-www canonical domain when custom www host hits the app
-  if (host.toLowerCase().startsWith("www.")) {
-    url.host = host.replace(/^www\./i, "");
-    return NextResponse.redirect(url, 301);
+  // Enforce single non-www canonical domain (and redirect legacy vercel.app alias to denseai.in)
+  if (normalizedHost.startsWith("www.")) {
+    url.host = normalizedHost.replace(/^www\./, "");
+    return NextResponse.redirect(url, 308);
+  }
+  if (normalizedHost === "dense-ai.vercel.app") {
+    url.protocol = "https:";
+    url.host = "denseai.in";
+    url.port = "";
+    return NextResponse.redirect(url, 308);
   }
 
   const { pathname } = request.nextUrl;
