@@ -11,7 +11,13 @@ const DISALLOWED = [
   "/api/",
   "/login",
   "/verification-status",
-  "/*?*",
+  "/*?*next=",
+  "/*?*edit=",
+  "/*?*filter=",
+  "/*?*sort=",
+  "/*?*page=",
+  "/*?*review=",
+  "/*?*section=",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -21,7 +27,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/api/og"],
+        allow: ["/", "/api/og", "/api/og?*"],
         disallow: DISALLOWED,
       },
       {
@@ -33,7 +39,7 @@ export default function robots(): MetadataRoute.Robots {
           "PerplexityBot",
           "ClaudeBot",
         ],
-        allow: ["/", "/api/og"],
+        allow: ["/", "/api/og", "/api/og?*"],
         disallow: DISALLOWED,
       },
     ],

@@ -3,11 +3,22 @@ import Image from "next/image";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "AI Data Annotation, RLHF & Remote AI Rater Jobs | Dense AI",
+  title: "Dense AI — AI Data Annotation, RLHF & Remote AI Rater Jobs",
   description:
-    "Partner with Dense AI for high-accuracy AI data annotation, RLHF, and LLM evaluation, or join as a verified remote AI rater. Start or apply today.",
+    "Dense AI delivers scalable AI data annotation, RLHF, and LLM evaluation for AI teams, plus verified work-from-home AI rater jobs. Partner or join today.",
   path: "/",
   eyebrow: "Human Data Infrastructure",
+  keywords: [
+    "Dense AI",
+    "Dense AI Technology Private Limited",
+    "AI data annotation",
+    "AI data annotation services India",
+    "RLHF services",
+    "LLM evaluation",
+    "AI rater jobs",
+    "work from home AI freelancing",
+    "remote AI annotator jobs",
+  ],
 });
 import Link from "next/link";
 import {
@@ -87,10 +98,10 @@ export default function Home() {
               Human data infrastructure for AI
             </p>
 
-            <h1 className="mt-3 text-4xl font-semibold leading-[1.08] tracking-tight text-ink dark:text-white sm:text-6xl lg:text-7xl">
-              Human data.
+            <h1 className="mt-3 text-4xl font-semibold leading-[1.08] tracking-tight text-ink dark:text-white sm:text-5xl lg:text-6xl">
+              AI Data Annotation &amp; RLHF.
               <br />
-              <span className="text-gradient">Built for AI.</span>
+              <span className="text-gradient">Human data built for AI.</span>
             </h1>
 
             <p className="mt-5 max-w-lg text-base leading-relaxed text-muted dark:text-white/60 sm:mt-6 lg:text-lg">
@@ -416,6 +427,21 @@ export default function Home() {
 
         <div className="mx-auto mt-12 max-w-3xl">
           <Faq />
+        </div>
+
+        <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-blue">
+          <Link href="/blog/complete-guide-to-ai-data-annotation" className="hover:underline focus-ring">
+            AI Data Annotation Guide
+          </Link>
+          <Link href="/blog/rlhf-explained-human-feedback-for-llms" className="hover:underline focus-ring">
+            RLHF Explained
+          </Link>
+          <Link href="/blog/how-to-become-a-remote-ai-rater" className="hover:underline focus-ring">
+            How to Become a Remote AI Rater
+          </Link>
+          <Link href="/blog/work-from-home-ai-jobs-guide" className="hover:underline focus-ring">
+            Work From Home AI Jobs Guide
+          </Link>
         </div>
       </Section>
 
