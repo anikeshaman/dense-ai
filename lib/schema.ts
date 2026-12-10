@@ -1,4 +1,4 @@
-import { site, type ServiceItem } from "@/lib/config";
+import { founders, site, type ServiceItem } from "@/lib/config";
 import type { PublicJobRole } from "@/lib/jobs";
 import type { BlogPost } from "@/lib/blog";
 import type { IndustryDetail } from "@/lib/industries";
@@ -195,5 +195,64 @@ export function buildBlogPostingSchema(post: BlogPost) {
         url: absoluteUrl("/logo.png"),
       },
     },
+  };
+}
+
+export function buildAboutPageSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: `About ${site.legalName}`,
+    url: absoluteUrl("/about"),
+    description:
+      "Learn how Dense AI Technology Private Limited builds managed human data annotation, RLHF, and quality workflows for AI teams.",
+    mainEntity: {
+      "@type": "Organization",
+      name: site.legalName,
+      url: getSiteUrl(),
+      founder: founders.map((f) => ({
+        "@type": "Person",
+        name: f.name,
+        jobTitle: f.role,
+        sameAs: f.linkedin,
+        worksFor: { "@type": "Organization", name: site.legalName },
+      })),
+    },
+  };
+}
+
+export function buildContactPageSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: `Contact ${site.name}`,
+    url: absoluteUrl("/contact"),
+    description:
+      "Collaborate with Dense AI as an AI team (Client) or delivery partner (Vendor), or reach HR & freelancer support.",
+    mainEntity: {
+      "@type": "Organization",
+      name: site.legalName,
+      email: site.email,
+      url: getSiteUrl(),
+    },
+  };
+}
+
+export function buildItemListSchema(
+  name: string,
+  items: { name: string; path: string; description?: string }[]
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      url: absoluteUrl(item.path),
+      ...(item.description ? { description: item.description } : {}),
+    })),
   };
 }

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Section, SectionHeader } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FounderCard } from "@/components/founder-card";
+import { JsonLd } from "@/components/json-ld";
 import { founders, site } from "@/lib/config";
+import { buildAboutPageSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -17,6 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function AboutPage() {
   return (
     <>
+      <JsonLd data={buildAboutPageSchema()} />
       <Section>
         <Breadcrumbs
           items={[

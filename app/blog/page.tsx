@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Section, SectionHeader } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
 import { blogPosts } from "@/lib/blog";
+import { buildItemListSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -16,6 +18,16 @@ export const metadata = buildPageMetadata({
 export default function BlogPage() {
   return (
     <Section>
+      <JsonLd
+        data={buildItemListSchema(
+          "Dense AI Guides & Blog",
+          blogPosts.map((p) => ({
+            name: p.title,
+            path: `/blog/${p.slug}`,
+            description: p.description,
+          }))
+        )}
+      />
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },

@@ -3,8 +3,9 @@ import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProjectForm } from "@/components/project-form";
+import { JsonLd } from "@/components/json-ld";
 import { site } from "@/lib/config";
-
+import { buildContactPageSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,6 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function ContactPage() {
   return (
     <Section>
+      <JsonLd data={buildContactPageSchema()} />
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },

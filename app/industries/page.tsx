@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { Section, SectionHeader } from "@/components/section";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
 import { industryDetails } from "@/lib/industries";
+import { buildItemListSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -16,6 +18,16 @@ export const metadata = buildPageMetadata({
 export default function IndustriesPage() {
   return (
     <Section>
+      <JsonLd
+        data={buildItemListSchema(
+          "Dense AI Industry Verticals",
+          industryDetails.map((i) => ({
+            name: i.name,
+            path: `/industries/${i.slug}`,
+            description: i.summary,
+          }))
+        )}
+      />
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
