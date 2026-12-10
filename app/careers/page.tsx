@@ -69,10 +69,10 @@ export default async function CareersPage() {
               Join WhatsApp
             </a>
             <a
-              href={`mailto:${site.email}`}
+              href={`mailto:${site.hrEmail}`}
               className="inline-flex items-center gap-2 rounded-full border border-border bg-soft px-6 py-3 text-sm font-medium text-ink transition hover:border-blue/40 focus-ring dark:border-white/10 dark:bg-white/[0.03] dark:text-white"
             >
-              Email {site.email}
+              Email {site.hrEmail}
             </a>
           </div>
         </div>
@@ -129,10 +129,10 @@ export default async function CareersPage() {
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <a
-              href={`mailto:${site.email}`}
+              href={`mailto:${site.hrEmail}`}
               className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-3 text-sm font-medium text-ink dark:border-white/10 dark:bg-ink dark:text-white"
             >
-              Email {site.email}
+              Email {site.hrEmail}
             </a>
           </div>
         </div>

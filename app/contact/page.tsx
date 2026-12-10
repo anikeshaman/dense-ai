@@ -36,13 +36,24 @@ export default function ContactPage() {
             Whether you are an AI team (Client) or a delivery partner (Vendor),
             share your requirements, volume, languages and timeline below.
           </p>
-          <a
-            href={`mailto:${site.email}`}
-            className="mt-6 inline-flex items-center gap-2 text-base font-medium text-blue focus-ring"
-          >
-            {site.email}
-            <ArrowRight size={16} aria-hidden="true" />
-          </a>
+          <div className="mt-6 space-y-2">
+            <a
+              href={`mailto:${site.email}`}
+              className="flex items-center gap-2 text-base font-medium text-blue focus-ring"
+            >
+              {site.email}
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+            <p className="text-sm text-muted dark:text-white/60">
+              HR &amp; freelancer inquiries:{" "}
+              <a
+                href={`mailto:${site.hrEmail}`}
+                className="font-medium text-blue hover:underline focus-ring"
+              >
+                {site.hrEmail}
+              </a>
+            </p>
+          </div>
         </div>
 
         <ProjectForm />

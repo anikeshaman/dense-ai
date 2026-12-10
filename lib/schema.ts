@@ -25,12 +25,20 @@ export function buildOrganizationSchema() {
       addressRegion: "Uttar Pradesh",
       addressCountry: "IN",
     },
-    contactPoint: {
-      "@type": "ContactPoint",
-      email: site.email,
-      contactType: "customer support",
-      availableLanguage: ["English", "Hindi"],
-    },
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        email: site.email,
+        contactType: "customer support",
+        availableLanguage: ["English", "Hindi"],
+      },
+      {
+        "@type": "ContactPoint",
+        email: site.hrEmail,
+        contactType: "human resources",
+        availableLanguage: ["English", "Hindi"],
+      },
+    ],
   };
 }
 

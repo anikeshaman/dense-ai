@@ -88,7 +88,7 @@ export async function GET(request: Request) {
           }}
         >
           <span>AI Data Annotation · RLHF · Freelancer Rater Network</span>
-          <span style={{ color: "#12D7E8" }}>dense-ai.vercel.app</span>
+          <span style={{ color: "#12D7E8" }}>denseai.in</span>
         </div>
       </div>
     ),

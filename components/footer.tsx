@@ -64,6 +64,13 @@ export default function Footer() {
                 {site.email}
               </a>
 
+              <a
+                href={`mailto:${site.hrEmail}`}
+                className="block break-all text-sm text-muted transition-colors hover:text-ink focus-ring dark:text-white/60 dark:hover:text-white"
+              >
+                {site.hrEmail}
+              </a>
+
               <address className="not-italic break-words text-xs leading-relaxed text-muted dark:text-white/60">
                 {site.address}
               </address>

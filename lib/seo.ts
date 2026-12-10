@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/config";
 
-export const DEFAULT_SITE_URL = "https://dense-ai.vercel.app";
+export const DEFAULT_SITE_URL = "https://denseai.in";
 
 export function getSiteUrl(): string {
   const configured =

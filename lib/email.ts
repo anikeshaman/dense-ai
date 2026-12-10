@@ -74,7 +74,7 @@ export async function getAdminNotifyEmail(): Promise<string> {
   } catch {
     // Fallback below
   }
-  return process.env.CONTACT_TO_EMAIL || site.email;
+  return process.env.CONTACT_TO_EMAIL || site.hrEmail;
 }
 
 async function logEmail({

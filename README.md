@@ -17,8 +17,8 @@ Open `http://localhost:3000`.
 See `.env.example` for all variables:
 
 ```bash
-NEXT_PUBLIC_SITE_URL=https://your-domain.com
-NEXT_PUBLIC_APP_URL=https://your-domain.com
+NEXT_PUBLIC_SITE_URL=https://denseai.in
+NEXT_PUBLIC_APP_URL=https://denseai.in
 
 SUPABASE_URL=https://your-project-ref.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
@@ -26,9 +26,9 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 AUTH_SECRET=replace_with_a_long_random_secret_at_least_32_chars
 
 RESEND_API_KEY=your_resend_api_key
-CONTACT_FROM_EMAIL=Dense AI Website <verified-sender@your-domain.com>
-CONTACT_TO_EMAIL=densee.ai@gmail.com
-ADMIN_NOTIFY_EMAIL=densee.ai@gmail.com
+CONTACT_FROM_EMAIL=Dense AI Website <noreply@denseai.in>
+CONTACT_TO_EMAIL=contact@denseai.in
+ADMIN_NOTIFY_EMAIL=hr@denseai.in
 ```
 
 Do not commit `.env.local` or secrets to source control.
