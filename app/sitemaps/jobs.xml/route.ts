@@ -17,19 +17,31 @@ export async function GET() {
   const base = getSiteUrl();
   const rows = await getOpenJobRoles();
 
-  const urls = rows
-    .map(
-      (job) => `  <url>
+  const entries =
+    rows.length > 0
+      ? rows.map(
+          (job) => `  <url>
     <loc>${escapeXml(`${base}/careers/${job.id}`)}</loc>
     <lastmod>${new Date(job.updated_at || Date.now()).toISOString()}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`
-    )
-    .join("\n");
+        )
+      : [
+          `  <url>
+    <loc>${escapeXml(`${base}/careers`)}</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`,
+        ];
+
+  const urls = entries.join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls ? `\n${urls}\n` : ""}</urlset>`;
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>`;
 
   return new NextResponse(xml, {
     headers: {
