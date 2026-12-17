@@ -9,7 +9,7 @@ import { buildAboutPageSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About Dense AI Technology Pvt Ltd — Human Data Ops | Dense AI",
+  title: "About Dense AI — Human Data Infrastructure | Dense AI",
   description:
     "Learn how Dense AI Technology Private Limited builds managed human data annotation, RLHF, and quality workflows for global AI teams. Meet our founders.",
   path: "/about",

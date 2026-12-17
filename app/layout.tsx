@@ -32,16 +32,16 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Dense AI — AI Data Annotation, RLHF & Remote AI Rater Platform",
+  title: "Dense AI — AI Data Annotation, RLHF & LLM Evaluation India",
   description:
-    "Dense AI delivers scalable human data annotation, RLHF, and LLM evaluation for AI teams, plus verified remote AI rater jobs. Partner or join today.",
+    "Dense AI delivers scalable AI data annotation, RLHF, and LLM evaluation for AI teams across India and globally. Collaborate on a pilot today.",
   keywords: [
     "AI data annotation",
+    "AI data annotation services India",
     "RLHF",
     "LLM evaluation",
-    "AI rater jobs",
     "AI training data",
-    "work from home AI freelancing",
+    "human data infrastructure",
   ],
   manifest: "/manifest.webmanifest",
   icons: {
@@ -60,9 +60,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Dense AI — AI Data Annotation, RLHF & Remote AI Rater Platform",
+    title: "Dense AI — AI Data Annotation, RLHF & LLM Evaluation India",
     description:
-      "Dense AI delivers scalable human data annotation, RLHF, and LLM evaluation for AI teams, plus verified remote AI rater jobs.",
+      "Dense AI delivers scalable AI data annotation, RLHF, and LLM evaluation for AI teams across India and globally. Collaborate on a pilot today.",
     url: absoluteUrl("/"),
     siteName: site.name,
     images: [{ url: defaultOg, width: 1200, height: 630, alt: "Dense AI" }],
@@ -70,9 +70,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dense AI — AI Data Annotation, RLHF & Remote AI Rater Platform",
+    title: "Dense AI — AI Data Annotation, RLHF & LLM Evaluation India",
     description:
-      "Dense AI delivers scalable human data annotation, RLHF, and LLM evaluation for AI teams, plus verified remote AI rater jobs.",
+      "Dense AI delivers scalable AI data annotation, RLHF, and LLM evaluation for AI teams across India and globally. Collaborate on a pilot today.",
     images: [defaultOg],
   },
   ...(googleVerification || bingVerification

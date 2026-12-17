@@ -384,7 +384,7 @@ export const services: ServiceItem[] = [
     slug: "image-video",
     title: "Image & Video",
     primaryKeyword: "image and video annotation",
-    metaTitle: "Image & Video Annotation Services for Computer Vision | Dense AI",
+    metaTitle: "Image & Video Annotation for Computer Vision | Dense AI",
     metaDescription:
       "Precision bounding boxes, polygons, keypoints, and frame-by-frame video tracking for computer vision models. Start a pilot with Dense AI.",
     shortDescription:

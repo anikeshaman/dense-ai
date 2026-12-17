@@ -8,7 +8,7 @@ import { solutionTypes } from "@/lib/config";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "AI Training, Evaluation & Multimodal Data Solutions | Dense AI",
+  title: "AI Training, Evaluation & Data Solutions | Dense AI",
   description:
     "Custom human data solutions for model training, RLHF evaluation, multimodal datasets, and multilingual language workflows. Partner with Dense AI.",
   path: "/solutions",

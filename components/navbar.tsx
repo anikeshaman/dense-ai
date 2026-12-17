@@ -91,7 +91,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-navy/80">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8 xl:px-10">
         <Link href="/" className="flex shrink-0 items-center gap-2 focus-ring">
           <Image
             src="/logo-mark.png"
@@ -105,19 +105,19 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-4 lg:flex xl:gap-6">
+        <nav aria-label="Primary" className="hidden items-center gap-3 lg:flex xl:gap-5">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-ink focus-ring dark:text-white/60 dark:hover:text-white"
+              className="whitespace-nowrap text-[13px] font-medium text-muted transition-colors hover:text-ink focus-ring dark:text-white/60 dark:hover:text-white xl:text-sm"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-2.5">
           {dashboard ? (
             <>
               <Link
@@ -141,15 +141,21 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:text-ink focus-ring dark:text-white/70 dark:hover:text-white"
+                className="whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium text-muted transition-colors hover:text-ink focus-ring dark:text-white/70 dark:hover:text-white xl:px-3 xl:text-sm"
               >
                 Login
               </Link>
               <Link
                 href="/join-as-freelancer"
-                className="whitespace-nowrap rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-5 py-2.5 text-sm font-medium text-white transition-transform hover:scale-[1.03] focus-ring"
+                className="whitespace-nowrap rounded-full border border-border bg-white px-3.5 py-2 text-[13px] font-medium text-ink transition-colors hover:border-ink focus-ring dark:border-white/15 dark:bg-ink dark:text-white dark:hover:border-white/40 xl:px-4 xl:text-sm"
               >
                 Join as a Freelancer
+              </Link>
+              <Link
+                href="/contact"
+                className="whitespace-nowrap rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-4 py-2 text-[13px] font-medium text-white transition-transform hover:scale-[1.03] focus-ring xl:px-5 xl:py-2.5 xl:text-sm"
+              >
+                Collaborate With Us
               </Link>
             </>
           )}
@@ -212,9 +218,16 @@ export default function Navbar() {
                 Login
               </Link>
               <Link
-                href="/join-as-freelancer"
+                href="/contact"
                 onClick={() => setOpen(false)}
                 className="mt-2 rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-5 py-3 text-center text-sm font-medium text-white focus-ring"
+              >
+                Collaborate With Us
+              </Link>
+              <Link
+                href="/join-as-freelancer"
+                onClick={() => setOpen(false)}
+                className="mt-2 rounded-full border border-border bg-white px-5 py-3 text-center text-sm font-medium text-ink focus-ring dark:border-white/15 dark:bg-ink dark:text-white"
               >
                 Join as a Freelancer
               </Link>

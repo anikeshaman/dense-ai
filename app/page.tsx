@@ -3,9 +3,9 @@ import Image from "next/image";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Dense AI — AI Data Annotation, RLHF & Remote AI Rater Jobs",
+  title: "Dense AI — AI Data Annotation, RLHF & LLM Evaluation India",
   description:
-    "Dense AI delivers scalable AI data annotation, RLHF, and LLM evaluation for AI teams, plus verified work-from-home AI rater jobs. Partner or join today.",
+    "Dense AI delivers scalable AI data annotation, RLHF, and LLM evaluation for AI teams across India and globally. Collaborate on a pilot today.",
   path: "/",
   eyebrow: "Human Data Infrastructure",
   keywords: [
@@ -13,11 +13,11 @@ export const metadata: Metadata = buildPageMetadata({
     "Dense AI Technology Private Limited",
     "AI data annotation",
     "AI data annotation services India",
-    "RLHF services",
+    "RLHF services India",
     "LLM evaluation",
-    "AI rater jobs",
-    "work from home AI freelancing",
-    "remote AI annotator jobs",
+    "Indian language data annotation",
+    "human data infrastructure",
+    "AI training data vendor",
   ],
 });
 import Link from "next/link";
@@ -113,23 +113,34 @@ export default function Home() {
               <Link href="/services/rlhf" className="text-ink underline decoration-blue/40 underline-offset-4 dark:text-white">
                 RLHF
               </Link>
-              , and LLM evaluation workflows for AI teams—and connects vetted
-              remote AI raters to paid projects.
+              , and{" "}
+              <Link href="/services/llm-evaluation" className="text-ink underline decoration-blue/40 underline-offset-4 dark:text-white">
+                LLM evaluation
+              </Link>{" "}
+              workflows for AI teams—backed by domain-vetted contributors and
+              multi-stage QA.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <a
+                href="#contact"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-6 py-3.5 text-sm font-medium text-white transition-transform hover:scale-[1.02] focus-ring"
+              >
+                Collaborate With Us <ArrowRight size={16} aria-hidden="true" />
+              </a>
+
               <Link
                 href="/join-as-freelancer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue via-violet to-cyan px-6 py-3.5 text-sm font-medium text-white transition-transform hover:scale-[1.02] focus-ring"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-white px-6 py-3.5 text-sm font-medium text-ink transition-colors hover:border-ink focus-ring dark:border-white/10 dark:bg-ink dark:text-white dark:hover:border-white/30"
               >
                 Join as a Freelancer <ArrowRight size={16} aria-hidden="true" />
               </Link>
 
               <a
                 href="#services"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-white px-6 py-3.5 text-sm font-medium text-ink transition-colors hover:border-ink focus-ring dark:border-white/10 dark:bg-ink dark:text-white dark:hover:border-white/30"
+                className="inline-flex items-center justify-center gap-1.5 px-2 py-2 text-sm font-medium text-muted transition-colors hover:text-ink focus-ring dark:text-white/70 dark:hover:text-white"
               >
-                Explore Services
+                Explore Services <ArrowRight size={14} aria-hidden="true" />
               </a>
             </div>
           </div>

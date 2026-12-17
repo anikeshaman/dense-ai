@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "How Dense AI Works — Pilot-to-Scale AI Data Workflows | Dense AI",
+  title: "How Dense AI Works — Pilot-to-Scale AI Data Ops | Dense AI",
   description:
     "See how Dense AI scopes, qualifies raters, runs calibration pilots, and scales verified AI data annotation and RLHF delivery—and how freelancers join.",
   path: "/how-it-works",
