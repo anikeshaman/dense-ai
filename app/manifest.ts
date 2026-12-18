@@ -12,8 +12,18 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#081126",
     icons: [
       {
+        src: "/favicon-48x48.png",
+        sizes: "48x48",
+        type: "image/png",
+      },
+      {
+        src: "/favicon-96x96.png",
+        sizes: "96x96",
+        type: "image/png",
+      },
+      {
         src: "/icon",
-        sizes: "32x32",
+        sizes: "144x144",
         type: "image/png",
       },
       {
@@ -22,8 +32,8 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
       },
       {
-        src: "/logo.png",
-        sizes: "384x339",
+        src: "/favicon-192x192.png",
+        sizes: "192x192",
         type: "image/png",
       },
     ],

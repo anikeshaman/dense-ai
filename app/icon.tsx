@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getBrandMarkDataUri } from "@/lib/brand-icon";
 
-export const size = { width: 32, height: 32 };
+export const size = { width: 144, height: 144 };
 export const contentType = "image/png";
 
 export default function Icon() {
@@ -10,8 +10,8 @@ export default function Icon() {
     (
       <div
         style={{
-          width: "32px",
-          height: "32px",
+          width: "144px",
+          height: "144px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -22,8 +22,8 @@ export default function Icon() {
         <img
           src={logoSrc}
           alt="Dense AI"
-          width={30}
-          height={27}
+          width={120}
+          height={106}
           style={{ objectFit: "contain" }}
         />
       </div>
