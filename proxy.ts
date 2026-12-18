@@ -9,10 +9,19 @@ const NOINDEX_PREFIXES = [
   "/api",
 ];
 
-function applyNoIndexIfPrivate(pathname: string, response: NextResponse) {
+function applyNoIndexIfPrivate(
+  pathname: string,
+  response: NextResponse,
+  normalizedHost?: string
+) {
+  const isNonCanonicalPreview =
+    process.env.VERCEL_ENV === "preview" ||
+    Boolean(normalizedHost && normalizedHost.endsWith(".vercel.app"));
+
   if (
-    NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix)) &&
-    !pathname.startsWith("/api/og")
+    isNonCanonicalPreview ||
+    (NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix)) &&
+      !pathname.startsWith("/api/og"))
   ) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
@@ -36,12 +45,15 @@ export async function proxy(request: NextRequest) {
   const host = request.headers.get("host") || "";
   const normalizedHost = host.split(":")[0].toLowerCase();
 
-  // Enforce single non-www canonical domain (and redirect legacy vercel.app alias to denseai.in)
+  // Enforce single non-www canonical domain and redirect production vercel.app aliases to denseai.in
   if (normalizedHost.startsWith("www.")) {
     url.host = normalizedHost.replace(/^www\./, "");
     return NextResponse.redirect(url, 308);
   }
-  if (normalizedHost === "dense-ai.vercel.app") {
+  if (
+    normalizedHost.endsWith(".vercel.app") &&
+    process.env.VERCEL_ENV !== "preview"
+  ) {
     url.protocol = "https:";
     url.host = "denseai.in";
     url.port = "";
@@ -64,7 +76,7 @@ export async function proxy(request: NextRequest) {
         ensureSessionHintCookie(request, response);
       }
     }
-    return applyNoIndexIfPrivate(pathname, response);
+    return applyNoIndexIfPrivate(pathname, response, normalizedHost);
   }
 
   const session = token ? await verifySessionToken(token) : null;
@@ -72,26 +84,28 @@ export async function proxy(request: NextRequest) {
   if (!session) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
-    return applyNoIndexIfPrivate(pathname, NextResponse.redirect(loginUrl));
+    return applyNoIndexIfPrivate(pathname, NextResponse.redirect(loginUrl), normalizedHost);
   }
 
   if (pathname.startsWith("/admin") && session.role !== "ADMIN") {
     return applyNoIndexIfPrivate(
       pathname,
-      NextResponse.redirect(new URL("/rater/dashboard", request.url))
+      NextResponse.redirect(new URL("/rater/dashboard", request.url)),
+      normalizedHost
     );
   }
 
   if (pathname.startsWith("/rater") && session.role !== "RATER") {
     return applyNoIndexIfPrivate(
       pathname,
-      NextResponse.redirect(new URL("/admin", request.url))
+      NextResponse.redirect(new URL("/admin", request.url)),
+      normalizedHost
     );
   }
 
   const response = NextResponse.next();
   ensureSessionHintCookie(request, response);
-  return applyNoIndexIfPrivate(pathname, response);
+  return applyNoIndexIfPrivate(pathname, response, normalizedHost);
 }
 
 export const config = {
