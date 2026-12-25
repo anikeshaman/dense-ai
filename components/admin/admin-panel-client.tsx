@@ -129,6 +129,8 @@ export function AdminPanelClient({
   const [appSort, setAppSort] = useState("submitted_desc");
   const [reviewApp, setReviewApp] = useState<ApplicationRow | null>(null);
   const [decisionReason, setDecisionReason] = useState("");
+  const [selectedAppIds, setSelectedAppIds] = useState<string[]>([]);
+  const [bulkApproving, setBulkApproving] = useState(false);
 
   // Raters
   const [raters, setRaters] = useState<ApplicationRow[]>([]);
@@ -162,6 +164,7 @@ export function AdminPanelClient({
       if (res.ok) {
         const d = await res.json();
         setApps(d.items || []);
+        setSelectedAppIds([]);
         setAppPage(d.page || 1);
         setAppTotalPages(d.totalPages || 1);
         setAppTotal(d.total || 0);
@@ -229,6 +232,82 @@ export function AdminPanelClient({
     loadApps(appPage);
     loadRaters(raterPage);
     loadStats();
+  }
+
+  async function handleBulkApprove(mode: "SELECTED" | "ALL_SUBMITTED") {
+    if (bulkApproving) return;
+    if (mode === "SELECTED" && selectedAppIds.length === 0) return;
+
+    const confirmText =
+      mode === "ALL_SUBMITTED"
+        ? `Approve all ${stats.pendingVerifications} pending rater applications and send confirmation emails in safe batches?`
+        : `Approve ${selectedAppIds.length} selected application(s) and send confirmation emails?`;
+
+    if (!window.confirm(confirmText)) return;
+
+    setBulkApproving(true);
+    let totalApproved = 0;
+    let totalEmailFailures = 0;
+    try {
+      if (mode === "SELECTED") {
+        const res = await fetch("/api/admin/applications/bulk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "SELECTED",
+            applicationIds: selectedAppIds,
+            batchSize: 20,
+          }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          notify("err", d.message || "Bulk approval failed.");
+          return;
+        }
+        totalApproved += d.processedCount || 0;
+        totalEmailFailures += d.emailFailures || 0;
+      } else {
+        let remaining = stats.pendingVerifications || 1;
+        while (remaining > 0) {
+          const res = await fetch("/api/admin/applications/bulk", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode: "ALL_SUBMITTED", batchSize: 20 }),
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            notify("err", d.message || "Bulk approval stopped early.");
+            break;
+          }
+          const processed = d.processedCount || 0;
+          totalApproved += processed;
+          totalEmailFailures += d.emailFailures || 0;
+          remaining = d.remainingPending || 0;
+          if (processed === 0) break;
+          if (remaining > 0) {
+            setToast({
+              type: "ok",
+              text: `Approved ${totalApproved} raters (${remaining} remaining)...`,
+            });
+          }
+        }
+      }
+
+      if (totalApproved > 0) {
+        const suffix =
+          totalEmailFailures > 0
+            ? ` (${totalEmailFailures} email(s) failed/skipped — check Email Logs)`
+            : " and sent confirmation emails.";
+        notify("ok", `Approved ${totalApproved} rater application(s)${suffix}`);
+      } else {
+        notify("err", "No eligible pending applications were approved.");
+      }
+
+      setSelectedAppIds([]);
+      await Promise.all([loadApps(appPage), loadRaters(raterPage), loadStats()]);
+    } finally {
+      setBulkApproving(false);
+    }
   }
 
   async function toggleSuspend(r: ApplicationRow) {
@@ -422,6 +501,38 @@ export function AdminPanelClient({
                 </button>
               </div>
 
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-muted dark:text-white/60">
+                  Select pending (SUBMITTED) applications to bulk-approve with throttled confirmation emails.
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedAppIds.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={bulkApproving}
+                      onClick={() => handleBulkApprove("SELECTED")}
+                      className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      {bulkApproving
+                        ? "Approving..."
+                        : `Approve Selected (${selectedAppIds.length})`}
+                    </button>
+                  )}
+                  {stats.pendingVerifications > 0 && (
+                    <button
+                      type="button"
+                      disabled={bulkApproving}
+                      onClick={() => handleBulkApprove("ALL_SUBMITTED")}
+                      className="rounded-lg border border-emerald-600/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
+                    >
+                      {bulkApproving
+                        ? "Approving..."
+                        : `Approve All Pending (${stats.pendingVerifications})`}
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {apps.length === 0 ? (
                 <p className="text-sm text-muted dark:text-white/60">
                   No applications match your filter.
@@ -431,6 +542,34 @@ export function AdminPanelClient({
                   <table className="w-full text-left text-sm">
                     <thead className="border-b border-border text-xs uppercase text-muted dark:border-white/10 dark:text-white/50">
                       <tr>
+                        <th className="w-8 py-2 pr-2">
+                          {(() => {
+                            const pendingOnPage = apps.filter(
+                              (row) => row.status === "SUBMITTED"
+                            );
+                            const allSelected =
+                              pendingOnPage.length > 0 &&
+                              pendingOnPage.every((row) =>
+                                selectedAppIds.includes(row.id)
+                              );
+                            return (
+                              <input
+                                type="checkbox"
+                                aria-label="Select all pending applications on page"
+                                disabled={pendingOnPage.length === 0 || bulkApproving}
+                                checked={allSelected}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedAppIds(pendingOnPage.map((row) => row.id));
+                                  } else {
+                                    setSelectedAppIds([]);
+                                  }
+                                }}
+                                className="h-3.5 w-3.5 rounded border-border"
+                              />
+                            );
+                          })()}
+                        </th>
                         <th className="py-2 pr-3">Rater</th>
                         <th className="py-2 pr-3">Skills</th>
                         <th className="py-2 pr-3">Exp</th>
@@ -441,6 +580,26 @@ export function AdminPanelClient({
                     <tbody className="divide-y divide-border dark:divide-white/10">
                       {apps.map((a) => (
                         <tr key={a.id}>
+                          <td className="py-3 pr-2">
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${a.user?.full_name || a.user?.email || "application"}`}
+                              disabled={a.status !== "SUBMITTED" || bulkApproving}
+                              checked={selectedAppIds.includes(a.id)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedAppIds((prev) =>
+                                    prev.includes(a.id) ? prev : [...prev, a.id]
+                                  );
+                                } else {
+                                  setSelectedAppIds((prev) =>
+                                    prev.filter((item) => item !== a.id)
+                                  );
+                                }
+                              }}
+                              className="h-3.5 w-3.5 rounded border-border disabled:opacity-30"
+                            />
+                          </td>
                           <td className="py-3 pr-3">
                             <p className="font-medium text-ink dark:text-white">
                               {a.user?.full_name}

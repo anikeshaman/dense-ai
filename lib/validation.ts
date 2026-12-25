@@ -201,6 +201,12 @@ export const applicationReviewSchema = z.object({
   reason: z.string().trim().max(2000).optional(),
 });
 
+export const bulkApproveSchema = z.object({
+  mode: z.enum(["SELECTED", "ALL_SUBMITTED"]),
+  applicationIds: z.array(z.string().uuid()).max(50).optional(),
+  batchSize: z.coerce.number().int().min(1).max(25).default(20),
+});
+
 export const projectApplicantActionSchema = z.object({
   applicationId: z.string().uuid(),
   status: z.enum(["SHORTLISTED", "SELECTED", "REJECTED"]),
