@@ -27,7 +27,7 @@ AUTH_SECRET=replace_with_a_long_random_secret_at_least_32_chars
 
 RESEND_API_KEY=your_resend_api_key
 CONTACT_FROM_EMAIL=Dense AI Website <noreply@denseai.in>
-CONTACT_TO_EMAIL=contact@denseai.in
+CONTACT_TO_EMAIL=info@denseai.in
 ADMIN_NOTIFY_EMAIL=hr@denseai.in
 ```
 

@@ -29,6 +29,6 @@ Dense AI provides managed AI data annotation, Reinforcement Learning from Human 
 
 ## Client & Vendor Collaboration
 - Collaboration Inquiry Form: https://denseai.in/contact
-- General & Client Inquiries: contact@denseai.in
+- General & Client Inquiries: info@denseai.in
 - HR & Freelancer Inquiries: hr@denseai.in
 - LinkedIn: https://www.linkedin.com/company/densee-ai/

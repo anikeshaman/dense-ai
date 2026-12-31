@@ -2,7 +2,7 @@ export const site = {
   name: "Dense AI",
   legalName: "Dense AI Technology Private Limited",
   tagline: "Human Data Infrastructure for AI.",
-  email: "contact@denseai.in",
+  email: "info@denseai.in",
   hrEmail: "hr@denseai.in",
   address: "Shankargarh, Bara, Prayagraj - 212108, Uttar Pradesh",
   linkedin: "https://www.linkedin.com/company/densee-ai/",
